@@ -143,7 +143,7 @@ Example log lines:
 ```
 
 
-### Stage 1 (CoC reasoining enabled)
+### Stage 1 (CoC reasoning enabled)
 
 Note that in the sample scenario provided above, CoC labels are not used. Enabling CoC requires **two** pieces to be in sync — miss any one and the run aborts with either `AssertionError: cot not found in data but 'cot' in components_order` or `ValueError: Event timestamp 5100000 not found for <clip_id> in reasoning_db`.
 
@@ -177,7 +177,7 @@ The reasoning / clip-index paths are **relative to `data.*.local_dir`** — the 
 
 Note: `reasoning_metadata` lets the dataset attach a `cot` field; `clip_index_metadata` ensures only reasoning-bearing clips are enumerated (otherwise non-reasoning clips reach the chat template without `cot`); `use_default_keyframe=false` makes `t0_us` come from each clip's real reasoning-event timestamp instead of the global `DEFAULT_T0_US = 5_100_000` (otherwise `get_reasoning_data` raises the `5100000 not found` ValueError above).
 
-## Run Stage 2 Fine-tuning 
+## Run Stage 2 Fine-tuning
 
 Stage 2 adds the trajectory diffusion expert and keeps the Stage-1 VLM frozen.
 
@@ -196,6 +196,8 @@ torchrun --nproc_per_node 8 \
 `model.pretrained_model_name_or_path` must be the same local folder used for Stage 1.
 `model.stage1_vlm_checkpoint_path` is your Stage 1 Trainer output directory, e.g.
 `output_stage1/checkpoint-3500` (contains `model.safetensors.index.json` and shards).
+Stage 2 finishes loading the full base checkpoint first, then applies these Stage-1 VLM
+weights as the final override before freezing the VLM.
 
 Loss curve:
 
